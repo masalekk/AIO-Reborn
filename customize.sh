@@ -57,6 +57,21 @@ ui_print "             Changelogs.
 ————————————————————————————————————"
 sleep 0.5
 
+# --- Default config (keep user's settings on update)
+if [ -f /data/adb/modules/AIOa3core/config.sh ]; then
+  cp /data/adb/modules/AIOa3core/config.sh "$MODPATH/config.sh"
+  ui_print "Pengaturan WebUI lama dipertahankan."
+elif [ ! -f "$MODPATH/config.sh" ]; then
+  cat > "$MODPATH/config.sh" <<'EOF'
+CHARGE_CURRENT=3000000
+THERMAL_TWEAK=1
+ZRAM_SIZE=2G
+SWAPPINESS=140
+IO_SCHEDULER=mq-deadline
+EOF
+fi
+ui_print "Buka WebUI modul di aplikasi KernelSU untuk mengubah pengaturan."
+
 ui_print "
 Enjoy !    :3
 "

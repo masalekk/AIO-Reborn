@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIO Reborn</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: #121212; color: #e8e8e8;
+         font-family: system-ui, Roboto, sans-serif; font-size: 15px; }
+  h1 { font-size: 20px; margin: 0 0 2px; }
+  .sub { color: #9a9a9a; font-size: 13px; margin-bottom: 16px; }
+  .card { background: #1e1e1e; border: 1px solid #2c2c2c; border-radius: 12px;
+          padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 10px; color: #bdbdbd; }
+  .row { display: flex; justify-content: space-between; align-items: center;
+         padding: 8px 0; border-bottom: 1px solid #2a2a2a; gap: 12px; }
+  .row:last-child { border-bottom: none; }
+  .label { flex: 1; }
+  .label small { display: block; color: #8f8f8f; font-size: 12px; margin-top: 2px; }
+  .val { color: #cfcfcf; font-variant-numeric: tabular-nums; text-align: right; }
+  select { background: #2a2a2a; color: #e8e8e8; border: 1px solid #3a3a3a;
+           border-radius: 8px; padding: 7px 8px; font-size: 14px; }
+  button { width: 100%; padding: 13px; border: none; border-radius: 10px;
+           background: #3d5afe; color: #fff; font-size: 15px; font-weight: 600; }
+  button:active { background: #2f47c9; }
+  .note { color: #8f8f8f; font-size: 12px; margin-top: 10px; line-height: 1.5; }
+  #msg { margin-top: 10px; font-size: 13px; color: #9ccc65; min-height: 18px; }
+  #msg.err { color: #ef9a9a; }
+</style>
+</head>
+<body>
+<h1>AIO Reborn</h1>
+<div class="sub">Samsung A03 Core &middot; <span id="ver">memuat…</span></div>
+
+<div class="card">
+  <h2>Status</h2>
+  <div class="row"><div class="label">Suhu baterai</div><div class="val" id="st-temp">-</div></div>
+  <div class="row"><div class="label">Arus charging saat ini</div><div class="val" id="st-charge">-</div></div>
+  <div class="row"><div class="label">ZRam aktif</div><div class="val" id="st-zram">-</div></div>
+  <div class="row"><div class="label">I/O scheduler aktif</div><div class="val" id="st-io">-</div></div>
+  <div class="row"><div class="label">Swappiness</div><div class="val" id="st-swap">-</div></div>
+</div>
+
+<div class="card">
+  <h2>Pengaturan</h2>
+  <div class="row">
+    <div class="label">Arus charging<small>Langsung diterapkan</small></div>
+    <select id="in-charge">
+      <option value="1000000">1000 mA</option>
+      <option value="2000000">2000 mA</option>
+      <option value="3000000">3000 mA</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="label">Thermal charging tweak<small>Perlu reboot. Pantau suhu baterai</small></div>
+    <select id="in-thermal">
+      <option value="1">Aktif</option>
+      <option value="0">Nonaktif</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="label">Ukuran ZRam<small>Perlu reboot</small></div>
+    <select id="in-zram">
+      <option value="1G">1 GB</option>
+      <option value="2G">2 GB</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="label">Swappiness<small>Langsung diterapkan</small></div>
+    <select id="in-swap">
+      <option value="100">100</option>
+      <option value="140">140</option>
+      <option value="160">160</option>
+    </select>
+  </div>
+  <div class="row">
+    <div class="label">I/O scheduler<small>Langsung diterapkan</small></div>
+    <select id="in-io">
+      <option value="mq-deadline">mq-deadline</option>
+      <option value="noop">noop</option>
+    </select>
+  </div>
+</div>
+
+<button id="save">Simpan &amp; Terapkan</button>
+<div id="msg"></div>
+<div class="note">Pengaturan tersimpan di config modul dan dipakai lagi setiap boot.
+ZRam dan thermal tweak baru berlaku sesudah reboot.</div>
+
+<script>
+var MOD = "/data/adb/modules/AIOa3core";
+var CFG = MOD + "/config.sh";
+var THERMAL = MOD + "/system/vendor/etc/thermal.conf";
+
+function exec(cmd) {
+  return new Promise(function (resolve, reject) {
+    if (!window.ksu || !ksu.exec) { reject(new Error("bridge")); return; }
+    try {
+      var r = ksu.exec(cmd, function (errno, stdout, stderr) {
+        resolve({ errno: errno, stdout: stdout || "", stderr: stderr || "" });
+      });
+      if (r && typeof r.then === "function") {
+        r.then(function (v) { resolve(v); }).catch(reject);
+      } else if (typeof r === "string") {
+        resolve({ errno: 0, stdout: r, stderr: "" });
+      }
+    } catch (e) { reject(e); }
+  });
+}
+function sh(cmd) { return exec(cmd).then(function (r) { return (r.stdout || "").trim(); }); }
+function toast(t) { if (window.ksu && ksu.toast) ksu.toast(t); }
+function msg(t, err) {
+  var m = document.getElementById("msg");
+  m.textContent = t; m.className = err ? "err" : "";
+}
+function setVal(id, v) {
+  var el = document.getElementById(id);
+  for (var i = 0; i < el.options.length; i++) {
+    if (el.options[i].value === v) { el.value = v; return; }
+  }
+}
+
+function loadStatus() {
+  sh("cat /sys/class/power_supply/battery/temp 2>/dev/null").then(function (t) {
+    var n = parseInt(t, 10);
+    document.getElementById("st-temp").textContent = isNaN(n) ? "-" : (n / 10).toFixed(1) + " °C";
+  });
+  sh("cat /sys/class/power_supply/bq2560x_charger/constant_charge_current 2>/dev/null").then(function (t) {
+    var n = parseInt(t, 10);
+    document.getElementById("st-charge").textContent = isNaN(n) ? "-" : (n / 1000) + " mA";
+  });
+  sh("grep zram /proc/swaps 2>/dev/null | head -1").then(function (t) {
+    var p = t.split(/\s+/);
+    document.getElementById("st-zram").textContent =
+      p.length > 2 ? (parseInt(p[2], 10) / 1048576).toFixed(1) + " GB" : "tidak aktif";
+  });
+  sh("cat /sys/block/mmcblk0/queue/scheduler 2>/dev/null").then(function (t) {
+    var m = t.match(/\[([^\]]+)\]/);
+    document.getElementById("st-io").textContent = m ? m[1] : (t || "-");
+  });
+  sh("cat /proc/sys/vm/swappiness 2>/dev/null").then(function (t) {
+    document.getElementById("st-swap").textContent = t || "-";
+  });
+}
+
+function loadConfig() {
+  sh("grep '^version=' " + MOD + "/module.prop 2>/dev/null | cut -d= -f2").then(function (v) {
+    document.getElementById("ver").textContent = v ? "versi " + v : "";
+  });
+  sh("cat " + CFG + " 2>/dev/null").then(function (t) {
+    var c = {};
+    t.split("\n").forEach(function (line) {
+      var m = line.match(/^([A-Z_]+)=(.+)$/);
+      if (m) c[m[1]] = m[2].trim();
+    });
+    if (c.CHARGE_CURRENT) setVal("in-charge", c.CHARGE_CURRENT);
+    if (c.ZRAM_SIZE) setVal("in-zram", c.ZRAM_SIZE);
+    if (c.SWAPPINESS) setVal("in-swap", c.SWAPPINESS);
+    if (c.IO_SCHEDULER) setVal("in-io", c.IO_SCHEDULER);
+  });
+  sh("[ -f " + THERMAL + " ] && echo 1 || echo 0").then(function (t) {
+    setVal("in-thermal", t === "1" ? "1" : "0");
+  });
+}
+
+document.getElementById("save").addEventListener("click", function () {
+  var charge = document.getElementById("in-charge").value;
+  var thermal = document.getElementById("in-thermal").value;
+  var zram = document.getElementById("in-zram").value;
+  var swap = document.getElementById("in-swap").value;
+  var io = document.getElementById("in-io").value;
+
+  var cfg = "CHARGE_CURRENT=" + charge + "\n" +
+            "THERMAL_TWEAK=" + thermal + "\n" +
+            "ZRAM_SIZE=" + zram + "\n" +
+            "SWAPPINESS=" + swap + "\n" +
+            "IO_SCHEDULER=" + io + "\n";
+  var b64 = btoa(cfg);
+
+  var cmd =
+    "echo '" + b64 + "' | base64 -d > " + CFG + " && " +
+    "echo " + charge + " > /sys/class/power_supply/bq2560x_charger/constant_charge_current; " +
+    "echo " + charge + " > /sys/class/power_supply/bq2560x_charger/input_current_limit; " +
+    "echo " + swap + " > /proc/sys/vm/swappiness; " +
+    "for b in mmcblk0 mmcblk1; do [ -e /sys/block/$b/queue/scheduler ] && echo " + io + " > /sys/block/$b/queue/scheduler; done; " +
+    (thermal === "1"
+      ? "[ -f " + THERMAL + ".off ] && mv " + THERMAL + ".off " + THERMAL + "; "
+      : "[ -f " + THERMAL + " ] && mv " + THERMAL + " " + THERMAL + ".off; ") +
+    "echo OK";
+
+  msg("Menyimpan…");
+  exec(cmd).then(function (r) {
+    if ((r.stdout || "").indexOf("OK") >= 0) {
+      msg("Tersimpan. ZRam & thermal berlaku sesudah reboot.");
+      toast("Pengaturan AIO Reborn tersimpan");
+      loadStatus();
+    } else {
+      msg("Gagal menyimpan: " + (r.stderr || r.stdout || "tidak diketahui"), true);
+    }
+  }).catch(function () {
+    msg("WebUI harus dibuka dari aplikasi KernelSU.", true);
+  });
+});
+
+loadConfig();
+loadStatus();
+</script>
+</body>
+</html>

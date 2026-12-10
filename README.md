@@ -15,6 +15,7 @@ This module is designed to optimize the performance of the **Samsung A03 Core** 
 - Memory, zram and I/O (mq-deadline) tweaks for smoother operation.
 - Fixed bootloops on **GSI** (example: LineageOS GSI).
 - Software navigation always available; IMS/VoLTE availability override; Bluetooth A2DP software path.
+- Simple WebUI for settings (open the module's WebUI in the KernelSU app): charge current, thermal charging tweak on/off, zram size, swappiness, I/O scheduler, plus live status. Settings are stored in `config.sh` in the module folder and survive updates; zram and thermal changes need a reboot.
 
 ## Installation
 ### Magisk

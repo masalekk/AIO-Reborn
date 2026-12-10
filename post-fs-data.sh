@@ -1,8 +1,13 @@
 #!/system/bin/sh
-# --- ZRam
-# - Parameters
+# --- Config (editable via WebUI; defaults below)
+MODDIR=${0%/*}
+CHARGE_CURRENT=3000000
+THERMAL_TWEAK=1
 ZRAM_SIZE=2G
-ZRAM_SWAPINNES=140
+SWAPPINESS=140
+IO_SCHEDULER=mq-deadline
+[ -f "$MODDIR/config.sh" ] && . "$MODDIR/config.sh"
+ZRAM_SWAPINNES=$SWAPPINESS
 # - Start tweak
 zramctl --flush /dev/zram0
 zramctl --reset /dev/zram0
@@ -26,10 +31,10 @@ echo 0 > /proc/sys/kernel/printk_ratelimit_burst
 echo 0 > /proc/sys/kernel/printk_ratelimit
 echo 0 > /proc/sys/kernel/dmesg_restrict
 
-# --- I/O Scheduler: mq-deadline suits eMMC better than noop
+# --- I/O Scheduler (mq-deadline suits eMMC better than noop)
 for blk in mmcblk0 mmcblk1; do
     if [ -e /sys/block/$blk/queue/scheduler ]; then
-        echo mq-deadline > /sys/block/$blk/queue/scheduler
+        echo "$IO_SCHEDULER" > /sys/block/$blk/queue/scheduler
         echo 128 > /sys/block/$blk/queue/read_ahead_kb
     fi
 done

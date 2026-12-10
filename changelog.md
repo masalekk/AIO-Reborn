@@ -2,6 +2,7 @@
 ### v5.1
 - Add Fix Charging thermal tweak from TADANO's fix-change-core: empty /vendor/etc/thermal.conf overlay so thermal throttling no longer cuts charge current (charging loop part already included since v5). Watch battery temperature while charging.
 - Credits completed: Goofy_Ozy4 (AIO v4 base) and TADANO/@Tadassha (Fix Charging thermal tweak) credited in module banner, README, and author line. Install instructions mention KernelSU only.
+- Add simple WebUI (open from the KernelSU app): status (battery temperature, charge current, zram, I/O scheduler, swappiness) and settings for charge current, thermal charging tweak, zram size, swappiness, and I/O scheduler. Settings persist in config.sh; zram and thermal changes apply after reboot.
 ### v5 — AIO Reborn
 #### Fixes
 - Software navigation always available on GSI (qemu.hw.mainkeys=0)
