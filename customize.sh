@@ -1,5 +1,5 @@
 ui_print "————————————————————————————————————
-        AIO Reborn module [V5.2]
+        AIO Reborn module [V5.1]
                  for
          ~Samsung~A03~CORE~
 
