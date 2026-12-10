@@ -1,11 +1,12 @@
 ui_print "————————————————————————————————————
-        AIO Reborn module [V5.1]
+        AIO Reborn module [V5.2]
                  for
          ~Samsung~A03~CORE~
 
         maintained by: @masalekk
    based on AIO v4 by: @Goofy_Ozy4
  ♥️ thanks for the fixes @sogyia in V1
+ ♥️ charging thermal tweak: @Tadassha (TADANO)
 ————————————————————————————————————"
 sleep 1
 ui_print "

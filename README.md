@@ -25,8 +25,8 @@ This module is designed to optimize the performance of the **Samsung A03 Core** 
    - Navigate to the **Modules** section.
    - Tap "Install from storage" and select the downloaded file.
    - Reboot your device.
-### KernelSU / SukiSU
-1. Ensure that **KernelSU** (or SukiSU) is installed on your phone.
+### KernelSU
+1. Ensure that **KernelSU** is installed on your phone.
 2. Download the latest module from **Releases**.
 3. Install the module via the manager app:
    - Open the manager app.
@@ -39,5 +39,11 @@ This module is designed to optimize the performance of the **Samsung A03 Core** 
 - This module is specifically designed and tested for Samsung A03 Core. Using it on other devices may cause instability.
 - It's recommended to back up your important data before installation.
 - VoLTE props only help if the vendor IMS stack exists; on Unisoc vendor they may have no effect.
+
+## Credits
+
+- **Goofy_Ozy4** — original AIO module for A03 Core ([A03CoreTweak-A032](https://github.com/GoofyOzy4/A03CoreTweak-A032)), the base of this fork.
+- **TADANO (@Tadassha)** — Fix Charging module; its thermal charging tweak is included since v5.1.
+- **sogyia** — fixes contributed in AIO V1.
 
 # _Thank you for using this module!_

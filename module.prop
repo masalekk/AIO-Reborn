@@ -1,7 +1,7 @@
 id=AIOa3core
 name=AIO Reborn for Samsung A03 Core
-version=v5.1
-versionCode=6
-author=masalekk (based on Goofy_Ozy4 AIO v4)
+version=v5.2
+versionCode=7
+author=masalekk (based on Goofy_Ozy4 AIO v4 + TADANO Fix Charging)
 description=ALL-IN-ONE GSI tweak module for Samsung A03 Core. LMKD/heap tuning for 2GB RAM, PowerVR HWUI fix, zram and I/O tuning, charging and bootloop fixes.
 updateJson=https://raw.githubusercontent.com/masalekk/AIO-Reborn/main/update.json
