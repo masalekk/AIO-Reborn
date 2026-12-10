@@ -1,50 +1,57 @@
 ui_print "————————————————————————————————————
-        All-in-One module [V4]
-                 for               
+        AIO Reborn module [V5]
+                 for
          ~Samsung~A03~CORE~
-      
-        made by: @Goofy_Ozy4
+
+        maintained by: @masalekk
+   based on AIO v4 by: @Goofy_Ozy4
  ♥️ thanks for the fixes @sogyia in V1
-   ⭐ optimized by: @Goofy_Ozy4
 ————————————————————————————————————"
 sleep 1
 ui_print "
              Disclaimer ! ! !
 I am not responsible for any damage, bootloops,
-or bricked devices caused by using this module. 
+or bricked devices caused by using this module.
 Proceed at your own risk.
 
 ————————————————————————————————————"
 sleep 5
 
 ui_print "                Fixes
-• Charging fix
+• Charging fix (no endless loop)
 • QQuick Boot
 • 4:45 bootloop fix
-• Best audio
+• Best audio + 15 volume steps
 • Device info
 • Broken Setup Wizard fix
 • Broken internet connection
+• Software navigation always on
 ————————————————————————————————————"
 sleep 0.5
 
 ui_print "            Optimizations
-• Change ZRam props
-• Low-ram disabler
+• LMKD tuning for 2GB RAM (AOSP props)
+• Dalvik heap + dexopt tuning
+• HWUI skiagl for PowerVR (no Vulkan glitches)
+• Low-ram enabled (matches stock)
+• ZRam 2G lz4, unified VM tuning
 • TCP low latency tweak
 • Kernel Printk tweaks
-• I/O Scheduler [noop]
+• I/O Scheduler [mq-deadline]
 • Disable system blurs
 • Disable ZRam Writeback
-• Low memory killer
+• IMS/VoLTE availability override
+• Bluetooth A2DP software path
 ————————————————————————————————————"
 sleep 0.5
 
 ui_print "             Changelogs.
-• Edited ZRam props
-• Added very low background memory killer props
-• Debloat useless parts
-• Add action.sh button
+• Reborn: GSI-focused retune of AIO v4
+• Samsung dha props replaced with AOSP lmkd props
+• low_ram back to stock true
+• swappiness conflict fixed, page-cluster 0
+• charging loop removed
+• dead msm_thermal line removed
 ————————————————————————————————————"
 sleep 0.5
 

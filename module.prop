@@ -1,7 +1,7 @@
 id=AIOa3core
-name=[⭐] AIO for Samsung A03 Core
-version=v4
-versionCode=4
-author=Goofy_Ozy4
-description=ALL-IN-ONE module for Samsung A03 Core. Includes system optimizations , bootloop fixes , and other.
-updateJson=https://raw.githubusercontent.com/GoofyOzy4/A03CoreTweak-A032/main/update.json
+name=AIO Reborn for Samsung A03 Core
+version=v5
+versionCode=5
+author=masalekk (based on Goofy_Ozy4 AIO v4)
+description=ALL-IN-ONE GSI tweak module for Samsung A03 Core. LMKD/heap tuning for 2GB RAM, PowerVR HWUI fix, zram and I/O tuning, charging and bootloop fixes.
+updateJson=https://raw.githubusercontent.com/masalekk/AIO-Reborn/main/update.json

@@ -1,5 +1,5 @@
 # --- Fix 4:45 bug
-ro.debuggable=0 
+ro.debuggable=0
 ro.secure=1
 ro.build.type=user
 
@@ -11,14 +11,65 @@ ro.crypto.uses_fs_ioc_add_encryption_key=false
 # --- Better Audio
 sys.smartpa.support=1
 sys.submic.support=1
+ro.config.vc_call_vol_steps=15
+ro.config.media_vol_steps=15
 
-# --- Low-Ram disabler
-ro.config.low_ram=false
+# --- Low-Ram (matches stock S9 vendor: low_ram=true)
+ro.config.low_ram=true
+
+# --- LMKD tuning for 2GB RAM + zram (AOSP props; Samsung dha props do nothing on GSI)
+ro.lmk.debug=false
+ro.lmk.kill_heaviest_task=true
+ro.lmk.kill_timeout_ms=100
+ro.lmk.thrashing_limit=30
+ro.lmk.thrashing_limit_decay=10
+ro.lmk.swap_free_low_percentage=10
+ro.lmk.swap_util_max=100
+ro.lmk.psi_partial_stall_ms=70
+ro.lmk.psi_complete_stall_ms=700
+ro.lmk.upgrade_pressure=40
+ro.lmk.downgrade_pressure=60
+ro.lmk.minfree_levels=18432:0,23040:100,27648:200,32256:250,55296:900,80640:950
+
+# --- Dalvik heap for 2GB RAM
+dalvik.vm.heapstartsize=8m
+dalvik.vm.heapgrowthlimit=128m
+dalvik.vm.heapsize=256m
+dalvik.vm.heaptargetutilization=0.75
+dalvik.vm.heapminfree=512k
+dalvik.vm.heapmaxfree=8m
+
+# --- dexopt: profile-guided, limit dex2oat threads (less heat/jank)
+pm.dexopt.boot=verify
+pm.dexopt.install=speed-profile
+pm.dexopt.bg-dexopt=speed-profile
+dalvik.vm.dex2oat-threads=2
+dalvik.vm.image-dex2oat-threads=2
+
+# --- HWUI on PowerVR GE8322: OpenGL renderer, no Vulkan (Vulkan glitches on GSI)
+ro.hwui.renderer=skiagl
+debug.hwui.renderer=skiagl
+ro.hwui.use_vulkan=false
 
 # --- Disable System blurs
 ro.launcher.blur.appLaunch=0
 ro.surface_flinger.supports_background_blur=0
 ro.sf.blurs_are_expensive=0
+
+# --- Display is 60Hz: no frame-rate override games
+ro.surface_flinger.enable_frame_rate_override=false
+
+# --- Software navigation always available on GSI
+qemu.hw.mainkeys=0
+
+# --- IMS/VoLTE availability override (only helps if vendor IMS exists)
+persist.dbg.ims_volte_enable=1
+persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.wfc_avail_ovr=1
+
+# --- Bluetooth: A2DP hardware offload is often broken on GSI, use software path
+persist.bluetooth.a2dp_offload.disabled=true
 
 # --- Device Info
 # - Vendor
@@ -48,12 +99,3 @@ ro.product.system_ext.name=a3corexx
 
 # --- Fix hard installing
 ro.setupwizard.mode=OPTIONAL
-
-# --- very low memory killer props
-ro.config.dha_cached_max=32
-ro.config.dha_empty_max=30
-ro.config.dha_empty_init=25
-ro.config.dha_lmk_scale=1.0
-ro.config.dha_th_rate=0.5
-ro.config.sdha_apps_bg_max=20
-ro.config.sdha_apps_bg_min=10
