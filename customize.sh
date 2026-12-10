@@ -1,5 +1,5 @@
 ui_print "————————————————————————————————————
-        AIO Reborn module [V5]
+        AIO Reborn module [V5.1]
                  for
          ~Samsung~A03~CORE~
 
@@ -19,6 +19,7 @@ sleep 5
 
 ui_print "                Fixes
 • Charging fix (no endless loop)
+• Thermal charging tweak (TADANO fix-change-core)
 • QQuick Boot
 • 4:45 bootloop fix
 • Best audio + 15 volume steps

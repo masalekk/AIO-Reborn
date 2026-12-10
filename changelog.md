@@ -1,4 +1,6 @@
 # What's new in this update?
+### v5.1
+- Add Fix Charging thermal tweak from TADANO's fix-change-core: empty /vendor/etc/thermal.conf overlay so thermal throttling no longer cuts charge current (charging loop part already included since v5). Watch battery temperature while charging.
 ### v5 — AIO Reborn
 #### Fixes
 - Software navigation always available on GSI (qemu.hw.mainkeys=0)
